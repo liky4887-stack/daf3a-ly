@@ -139,6 +139,7 @@ function NewView() {
       <Card><CardHeader><CardTitle>التفاصيل</CardTitle><CardDesc>المبلغ بالدينار الليبي.</CardDesc></CardHeader><CardContent className="grid gap-4">
         <Field label="اسم المتجر"><input id="d-shop" className={inp} value={f.shop} onChange={set("shop")} maxLength={80} /></Field>
         <Field label="المبلغ (د.ل)"><input id="d-amt" dir="ltr" inputMode="decimal" className={inp} value={f.amt} onChange={set("amt")} maxLength={12} /></Field>
+        {(() => { const seen: string[] = []; for (const q of C.getReqs()) { const v = String(q.amount); if (!seen.includes(v)) seen.push(v); if (seen.length >= 4) break; } return seen.length ? <div id="d-chips" className="-mt-2 flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">مبالغ استخدمتها سابقاً:</span>{seen.map((v) => <button key={v} type="button" className="rounded-full border border-border px-3 py-1 text-sm tabular-nums hover:bg-accent" onClick={() => setF({ ...f, amt: v })}>{C.fmt(v)}</button>)}</div> : null; })()}
         <Field label="ملاحظة (اختياري)"><input id="d-note" className={inp} value={f.note} onChange={set("note")} maxLength={200} /></Field>
       </CardContent></Card>
       <div className="grid content-start gap-6">
