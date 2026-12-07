@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, ClipboardList, Coins, Copy, Download, ImageUp, LayoutDashboard, Moon, Printer, QrCode, Receipt, Settings, ShieldAlert, Sun, SquarePlus, type LucideIcon, Share2, Upload } from "./icons";
 import * as C from "./core";
 import Land from "./Land";
+import Intro from "./Intro";
 import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
@@ -210,7 +211,7 @@ export default function App() {
   const view: View = hash === "new" ? "new" : hash === "settings" ? "settings" : "home";
   const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#"; };
   const title = parsed ? (parsed.kind === "q" ? "طلب دفع" : "إيصال استلام") : TITLES[view];
-  if (landing) return <Land />;
+  if (landing) return <><Intro /><Land /></>;
   return (
     <div dir="rtl" lang="ar" className="flex min-h-screen bg-background text-foreground">
       {landing ? null : <Sidebar view={view} go={go} />}
