@@ -80,8 +80,9 @@ function Chart({ led, reqs }: { led: C.L[]; reqs: C.Q[] }) {
   );
 }
 function HomeView() {
-  const [paste, setPaste] = useState(""), [err, setErr] = useState("");
+  const [paste, setPaste] = useState(""), [err, setErr] = useState(""), [fq, setFq] = useState(""), [fd, setFd] = useState("");
   const led = C.getLedger(), reqs = C.getReqs(), td = C.today();
+  const fl = led.filter((x) => (!fq.trim() || (x.id + " " + x.payer + " " + x.shop).toLowerCase().includes(fq.trim().toLowerCase())) && (!fd || C.localDay(x.at) === fd)), flTotal = fl.reduce((t, x) => t + Number(x.amount), 0);
   const todays = led.filter((x) => C.localDay(x.at) === td), total = todays.reduce((s, x) => s + Number(x.amount), 0);
   const matched = led.filter((x) => { const d = C.parse(x.hash); return d && reqs.some((q) => q.id === d.arr[8]); }).length;
   const rate = reqs.length ? Math.min(100, (matched / reqs.length) * 100) : 0;
@@ -102,8 +103,10 @@ function HomeView() {
           </form>
           {err ? <p id="home-err" role="alert" className="mt-3 rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive">{err}</p> : null}
         </CardContent></Card>
-        <Card><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle>سجل الإيصالات</CardTitle>{led.length ? <button id="csv" type="button" className={btnO + " h-9"} onClick={() => dl("daf3a-ledger-" + td + ".csv", C.csv(led))}><Download className="size-4" />CSV</button> : null}</div><CardDesc>الإيصالات التي أصدرتها من هذا الجهاز</CardDesc></CardHeader><CardContent>
-          {led.length ? <ul className="grid max-h-[280px] gap-2 overflow-auto">{led.slice(0, 30).map((x) => <li key={x.id}><a href={"#" + x.hash} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 hover:bg-accent"><span className="min-w-0"><b className="block text-sm">{x.id}</b><small className="block truncate text-muted-foreground">{x.payer || "بدون اسم"}</small></span><span className="flex-none text-sm font-semibold tabular-nums">{C.fmt(x.amount)} د.ل</span></a></li>)}</ul> : <p className="text-sm leading-[1.9] text-muted-foreground">لا توجد إيصالات بعد. تظهر هنا الإيصالات التي تصدرها.</p>}
+        <Card><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle>سجل الإيصالات</CardTitle>{led.length ? <button id="csv" type="button" className={btnO + " h-9"} onClick={() => dl("daf3a-ledger-" + td + ".csv", C.csv(fl))}><Download className="size-4" />CSV</button> : null}</div><CardDesc>الإيصالات التي أصدرتها من هذا الجهاز</CardDesc></CardHeader><CardContent>
+          {led.length ? <div className="mb-3 grid gap-2 sm:grid-cols-2"><input id="lf-q" value={fq} onChange={(e) => setFq(e.target.value)} placeholder="ابحث برقم الإيصال أو اسم الدافع" aria-label="بحث في الإيصالات" className={inp} /><input id="lf-d" type="date" dir="ltr" value={fd} onChange={(e) => setFd(e.target.value)} aria-label="تصفية بالتاريخ" className={inp} /></div> : null}
+          {led.length ? <p id="lf-sum" className="mb-2 text-sm text-muted-foreground">{fl.length} من {led.length} إيصال · المجموع {C.fmt(flTotal)} د.ل</p> : null}
+          {led.length ? <ul className="grid max-h-[280px] gap-2 overflow-auto">{fl.slice(0, 60).map((x) => <li key={x.id}><a href={"#" + x.hash} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 hover:bg-accent"><span className="min-w-0"><b className="block text-sm">{x.id}</b><small className="block truncate text-muted-foreground">{x.payer || "بدون اسم"}</small></span><span className="flex-none text-sm font-semibold tabular-nums">{C.fmt(x.amount)} د.ل</span></a></li>)}</ul> : <p className="text-sm leading-[1.9] text-muted-foreground">لا توجد إيصالات بعد. تظهر هنا الإيصالات التي تصدرها.</p>}
         </CardContent></Card>
         <Card><CardHeader><CardTitle>إيصالات مقابل الطلبات</CardTitle><CardDesc>نسبة الطلبات التي صدر لها إيصال</CardDesc></CardHeader><CardContent><div className="flex items-center gap-3"><Progress value={rate} label="نسبة الطلبات التي صدر لها إيصال" /><span className="shrink-0 text-xs text-muted-foreground tabular-nums">{reqs.length ? Math.round(rate) + "%" : "لا طلبات"}</span></div>
           <p className="mt-2 text-xs text-muted-foreground">محسوبة من طلباتك وإيصالاتك المحفوظة على هذا الجهاز فقط.</p></CardContent></Card>
