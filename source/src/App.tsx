@@ -1,5 +1,6 @@
+import { WM } from "./wm";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Check, ClipboardList, Coins, Copy, Download, ImageUp, LayoutDashboard, Moon, Printer, QrCode, Receipt, Settings, ShieldAlert, Sun, SquarePlus, type LucideIcon } from "lucide-react";
+import { Check, ClipboardList, Coins, Copy, Download, ImageUp, LayoutDashboard, Moon, Printer, QrCode, Receipt, Settings, ShieldAlert, Sun, SquarePlus, type LucideIcon } from "./icons";
 import * as C from "./core";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
@@ -28,7 +29,7 @@ function Logo({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-const Brand = () => <a href="#" className="flex items-center gap-2.5 font-semibold"><span className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground"><Logo className="size-5" /></span><span className="fw text-[28px]">دفعة</span></a>;
+const Brand = () => <a href="#" className="flex items-center gap-2.5 font-semibold"><span className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground"><Logo className="size-5" /></span><WM size={30} /></a>;
 /* ---- shell ---- */
 function Sidebar({ view, go }: { view: View; go: (v: View) => void }) {
   return (
@@ -213,7 +214,7 @@ export default function App() {
           {parsed ? <DocView key={C.toHash(parsed).slice(-20)} d={parsed} demo={C.isDemo(parsed)} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView dark={dark} setDark={setDark} /> : <HomeView key="h" />}
           <footer className="mt-4 border-t pt-4 text-[13px] leading-[1.9] text-muted-foreground">
             <p>دفعة نموذج تجريبي مفتوح المصدر. لا ينقل أي مال ولا يحفظ بيانات خارج جهازك.</p>
-            <p>التصميم مبني على نمط لوحة تحكم shadcn/ui. الخطوط: IBM Plex Sans Arabic وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
+            <p>التصميم مبني على نمط لوحة تحكم shadcn/ui. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
           </footer>
         </main>
       </div>
