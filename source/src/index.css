@@ -10,3 +10,6 @@ body{font-family:var(--font-sans);font-size:16px;line-height:1.7;margin:0}
 .fw{font-family:"Aref","Plex",serif;font-weight:700;line-height:1.7}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.fin{animation:fin .35s ease both}
 @media print{aside,.noprint{display:none!important}}
+
+button,a[href]{transition-property:transform,background-color,color,box-shadow;transition-duration:.16s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+button:not(:disabled):active,a.fy-primary:active{transform:scale(.97)}
