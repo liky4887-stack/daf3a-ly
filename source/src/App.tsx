@@ -94,7 +94,7 @@ function HomeView() {
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{stats.map(([l, v, h, I]) => (
         <Card key={l}><CardHeader className="flex-row items-center justify-between gap-2 space-y-0 p-4 pb-2 sm:p-6 sm:pb-2"><h2 className="text-sm font-medium">{l}</h2><I aria-hidden className="size-5 text-muted-foreground" /></CardHeader><CardContent className="p-4 pt-0 sm:p-6 sm:pt-0"><p className="text-2xl font-semibold tabular-nums">{v}</p><p className="text-xs text-muted-foreground">{h}</p></CardContent></Card>))}</div>
-      <Card><CardHeader><CardTitle>الطلبات والإيصالات</CardTitle><CardDesc>عدد الطلبات المنشأة والإيصالات الصادرة من هذا الجهاز خلال آخر 7 أيام</CardDesc></CardHeader><CardContent><Chart led={led} reqs={reqs} /></CardContent></Card>
+      {!reqs.length && !led.length ? <Card className="relative overflow-hidden"><CardContent className="grid gap-4 p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8"><div><h2 className="fw text-2xl sm:text-3xl">أنشئ أول طلب دفع</h2><p className="mt-2 max-w-xl text-sm leading-[1.9] text-muted-foreground">اكتب المبلغ وبيانات حسابك، فيصدر رابط ورمز QR موقّعان. يمسحه الزبون ويدفع من تطبيقه المصرفي، ثم تُصدر له إيصالاً موقّعاً. كل شيء على جهازك.</p><a href="#new" className={btnP + " mt-4"}><SquarePlus className="size-4" />طلب دفع جديد</a></div><div aria-hidden="true" className="mx-auto grid size-28 place-items-center rounded-2xl border bg-muted/50 sm:size-36"><QrCode className="size-14 text-primary sm:size-20" /></div></CardContent></Card> : <Card><CardHeader><CardTitle>الطلبات والإيصالات</CardTitle><CardDesc>عدد الطلبات المنشأة والإيصالات الصادرة من هذا الجهاز خلال آخر 7 أيام</CardDesc></CardHeader><CardContent><Chart led={led} reqs={reqs} /></CardContent></Card>}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card><CardHeader><CardTitle>افتح طلباً أو إيصالاً</CardTitle><CardDesc>الصق الرابط أو اقرأ رمز QR من صورة</CardDesc></CardHeader><CardContent>
           <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); open(paste); }}>
@@ -104,7 +104,7 @@ function HomeView() {
           </form>
           {err ? <p id="home-err" role="alert" className="mt-3 rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive">{err}</p> : null}
         </CardContent></Card>
-        <Card><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle>سجل الإيصالات</CardTitle>{led.length ? <button id="csv" type="button" className={btnO + " h-9"} onClick={() => dl("daf3a-ledger-" + td + ".csv", C.csv(fl))}><Download className="size-4" />CSV</button> : null}</div><CardDesc>الإيصالات التي أصدرتها من هذا الجهاز</CardDesc></CardHeader><CardContent>
+        <Card><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle>سجل الإيصالات</CardTitle>{led.length ? <><a id="daysum" className={btnO + " h-9"} target="_blank" rel="noopener noreferrer" href={waUrl("ملخص اليوم " + td + "\nعدد الإيصالات: " + todays.length + "\nالمجموع: " + C.fmt(total) + " د.ل\n(من سجلي على هذا الجهاز)")}><Share2 className="size-4" />ملخص اليوم</a><button id="csv" type="button" className={btnO + " h-9"} onClick={() => dl("daf3a-ledger-" + td + ".csv", C.csv(fl))}><Download className="size-4" />CSV</button></> : null}</div><CardDesc>الإيصالات التي أصدرتها من هذا الجهاز</CardDesc></CardHeader><CardContent>
           {led.length ? <div className="mb-3 grid gap-2 sm:grid-cols-2"><input id="lf-q" value={fq} onChange={(e) => setFq(e.target.value)} placeholder="ابحث برقم الإيصال أو اسم الدافع" aria-label="بحث في الإيصالات" className={inp} /><input id="lf-d" type="date" dir="ltr" value={fd} onChange={(e) => setFd(e.target.value)} aria-label="تصفية بالتاريخ" className={inp} /></div> : null}
           {led.length ? <p id="lf-sum" className="mb-2 text-sm text-muted-foreground">{fl.length} من {led.length} إيصال · المجموع {C.fmt(flTotal)} د.ل</p> : null}
           {led.length ? <ul className="grid max-h-[280px] gap-2 overflow-auto">{fl.slice(0, 60).map((x) => <li key={x.id}><a href={"#" + x.hash} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 hover:bg-accent"><span className="min-w-0"><b className="block text-sm">{x.id}</b><small className="block truncate text-muted-foreground">{x.payer || "بدون اسم"}</small></span><span className="flex-none text-sm font-semibold tabular-nums">{C.fmt(x.amount)} د.ل</span></a></li>)}</ul> : <p className="text-sm leading-[1.9] text-muted-foreground">لا توجد إيصالات بعد. تظهر هنا الإيصالات التي تصدرها.</p>}
@@ -202,7 +202,7 @@ function SettingsView({ dark, setDark }: { dark: boolean; setDark: (b: boolean) 
 }
 const TITLES: Record<View, string> = { home: "لوحة دفعة", new: "طلب دفع جديد", settings: "الإعدادات" };
 export default function App() {
-  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("daf3a-dark") === "1");
+  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("daf3a-dark") !== "0");
   const [, tick] = useState(0);
   useEffect(() => { const h = () => { setHash(location.hash.slice(1)); window.scrollTo(0, 0); tick((x) => x + 1); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
   useEffect(() => { localStorage.setItem("daf3a-dark", dark ? "1" : "0"); document.documentElement.classList.toggle("dark", dark); }, [dark]);
@@ -213,10 +213,10 @@ export default function App() {
   const title = parsed ? (parsed.kind === "q" ? "طلب دفع" : "إيصال استلام") : TITLES[view];
   if (landing) return <><Intro /><Land /></>;
   return (
-    <div dir="rtl" lang="ar" className="flex min-h-screen bg-background text-foreground">
+    <div dir="rtl" lang="ar" className="flex min-h-screen text-foreground">
       {landing ? null : <Sidebar view={view} go={go} />}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/60 px-4 backdrop-blur-md sm:px-6">
           <a href={landing ? "#" : "#app"} className={landing ? "" : "lg:hidden"} aria-label="دفعة: الرئيسية"><Brand land={landing} /></a>
           {landing ? null : <h1 className="hidden truncate text-lg font-semibold lg:block">{title}</h1>}
           <div className="ms-auto flex items-center gap-1"><span className="me-2 hidden items-center gap-2 text-sm text-muted-foreground sm:flex"><span className="size-2 rounded-full bg-emerald-500" />يعمل بدون إنترنت بعد أول تحميل</span>
