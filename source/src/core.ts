@@ -38,12 +38,7 @@ export const myPub = (): string => { try { return JSON.parse(localStorage.getIte
 const sign = async (priv: CryptoKey, bytes: Uint8Array) => new Uint8Array(await crypto.subtle.sign(SIG, priv, bytes as BufferSource));
 export const rid = (p: string) => p + "-" + hex(crypto.getRandomValues(new Uint8Array(4))).slice(0, 6).toUpperCase();
 export async function makeDoc(kind: "q" | "x", arr: string[], k?: DKey): Promise<Doc> { const key = k || (await getOrMakeKey()); return { kind, arr, sig: await sign(key.priv, arrBytes(arr)), pub: key.pub }; }
-export async function demoDoc(kind: "q" | "x"): Promise<Doc> {
-  const kp = await exportPair(await newKey()); const priv = await crypto.subtle.importKey("jwk", kp.jwk, ALG, false, ["sign"]);
-  const arr = kind === "q" ? ["1", "Q", "Q-DEMO01", "مثال: متجر تجريبي", "25.5", "مثال: حساب تجريبي رقم 000000", "طلب تجريبي ببيانات مثال", nowIso()] : ["1", "X", "X-DEMO01", "مثال: متجر تجريبي", "25.5", "مثال: زبون", "إيصال تجريبي ببيانات مثال", nowIso(), "Q-DEMO01"];
-  return makeDoc(kind, arr, { priv, pub: kp.pub });
-}
-export const isDemo = (d: Doc) => d.arr[2].includes("DEMO");
+export const isDemo = (_d: Doc) => false;
 export const qrDataUrl = (text: string, cell = 3) => { const q = qrcode(0, "L"); q.addData(text); q.make(); return q.createDataURL(cell, 0); };
 export function decodeImage(file: File): Promise<string | null> {
   return new Promise((res) => { const img = new Image(); img.onload = () => { const pad = 48, c = document.createElement("canvas"); c.width = img.naturalWidth + pad * 2; c.height = img.naturalHeight + pad * 2; const x = c.getContext("2d")!; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, pad, pad); const d = x.getImageData(0, 0, c.width, c.height), r = jsQR(d.data, d.width, d.height, { inversionAttempts: "attemptBoth" }); URL.revokeObjectURL(img.src); res(r ? r.data : null); }; img.onerror = () => res(null); img.src = URL.createObjectURL(file); });

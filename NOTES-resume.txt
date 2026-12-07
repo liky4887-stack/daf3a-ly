@@ -1,0 +1,1 @@
+Status 22:53: aqd pkg5 (landing v1 plain, owner said "very bad" -> needs premium redesign like daf3a landing: hero with real product visual, timeline steps, limits split section, CTA band). daf3a pkg5 done. sijil, khatm: demo removal + landing + backup/QR/WhatsApp not started. extras.ts (backup, QR png, wa.me) exists in each src. Patch pattern: landing = hash==="" ; app at #app.
