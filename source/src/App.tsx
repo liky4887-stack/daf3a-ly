@@ -1,16 +1,26 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Check, FilePlus2, Moon, Settings, ShieldAlert, Sun, Lock, Copy, Printer, ImageUp, type LucideIcon } from "lucide-react";
-import { STYLE, FONT_CSS, E_OUT, E_INOUT, viewV, cardV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Check, ClipboardList, Coins, Copy, Download, ImageUp, LayoutDashboard, Moon, Printer, QrCode, Receipt, Settings, ShieldAlert, Sun, SquarePlus, type LucideIcon } from "lucide-react";
 import * as C from "./core";
-import { Wallet, Receipt, Download, QrCode, Coins } from "lucide-react";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
-  { id: "home", label: "الرئيسية", icon: Wallet, hash: "" },
-  { id: "new", label: "طلب دفع", icon: FilePlus2, hash: "#new" },
+  { id: "home", label: "الرئيسية", icon: LayoutDashboard, hash: "" },
+  { id: "new", label: "طلب دفع", icon: SquarePlus, hash: "#new" },
   { id: "settings", label: "الإعدادات", icon: Settings, hash: "#settings" },
 ];
-
+const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
+/* ---- small ui kit in the shadcn style ---- */
+const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => <section className={cx("rounded-lg border bg-card text-foreground shadow-sm fin", className)}>{children}</section>;
+const CardHeader = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={cx("flex flex-col gap-1.5 p-6", className)}>{children}</div>;
+const CardTitle = ({ children }: { children: ReactNode }) => <h2 className="text-base font-semibold leading-none tracking-tight">{children}</h2>;
+const CardDesc = ({ children }: { children: ReactNode }) => <p className="text-sm text-muted-foreground">{children}</p>;
+const CardContent = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={cx("p-6 pt-0", className)}>{children}</div>;
+const btn = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:opacity-50";
+const btnP = btn + " bg-primary text-primary-foreground hover:opacity-90", btnO = btn + " border bg-background hover:bg-accent", btnG = btn + " hover:bg-accent";
+const Badge = ({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "secondary" | "outline" | "warn" }) => <span className={cx("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold", tone === "default" && "border-transparent bg-primary text-primary-foreground", tone === "secondary" && "border-transparent bg-muted", tone === "warn" && "border-transparent bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200")}>{children}</span>;
+const inp = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="grid gap-1.5 text-sm font-medium">{label}{children}</label>;
+const Progress = ({ value, label }: { value: number; label: string }) => <div role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className="h-2 w-full overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-all" style={{ width: value + "%" }} /></div>;
+const copy = (t: string) => navigator.clipboard?.writeText(t).catch(() => {});
 function Logo({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -18,114 +28,95 @@ function Logo({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-const Wordmark = ({ size = 30 }: { size?: number }) => <span className="fy-wm" style={{ fontSize: size }}>دفعة</span>;
-const scrollTop = () => window.scrollTo(0, 0);
-const copy = (t: string) => navigator.clipboard?.writeText(t).catch(() => {});
-/* ---------------- shell ---------------- */
-function Sidebar({ view, go, stats }: { view: View; go: (v: View) => void; stats: any }) {
-  const reduce = useReducedMotion();
-  const [scope, run] = useAnimate<HTMLSpanElement>();
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const last = useRef<number | null>(null);
-  useEffect(() => {
-    const el = refs.current[view], rail = scope.current; if (!el || !rail) return;
-    const y = el.offsetTop + (el.offsetHeight - 40) / 2;
-    if (last.current === null || reduce) run(rail, { y, opacity: 1 }, { duration: 0 }); else run(rail, { y }, { duration: 0.5, ease: E_INOUT });
-    last.current = y;
-  }, [view, reduce, run, scope]);
+const Brand = () => <a href="#" className="flex items-center gap-2.5 font-semibold"><span className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground"><Logo className="size-5" /></span><span className="fw text-[28px]">دفعة</span></a>;
+/* ---- shell ---- */
+function Sidebar({ view, go }: { view: View; go: (v: View) => void }) {
   return (
-    <motion.aside aria-label="التنقل" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease: E_OUT }} className="fy-scroll sticky top-5 hidden h-[calc(100vh-40px)] w-[236px] flex-none flex-col overflow-y-auto rounded-[26px] bg-muted pb-[18px] pt-[22px] lg:flex xl:w-[260px]">
-      <div className="flex items-center gap-3 px-[26px]"><Logo className="h-11 w-11 text-[var(--fy-mark)]" /><Wordmark size={34} /></div>
-      <div className="relative mt-8">
-        <span ref={scope} aria-hidden="true" className="pointer-events-none absolute right-0 top-0 z-[1] h-10 w-[5px] rounded-l-md bg-[var(--fy-700)] opacity-0" />
-        <p className="px-7 pb-3 text-xs font-medium text-[var(--fy-faint)]">القائمة</p>
-        <ul>
-          {NAV.map((n) => { const on = n.id === view, Icon = n.icon; return (
-            <li key={n.id}><button ref={(e) => { refs.current[n.id] = e; }} type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex w-full items-center gap-3.5 px-7 py-2.5 text-start text-base transition-colors duration-200 ${on ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-              <Icon className={`h-[22px] w-[22px] flex-none ${on ? "text-[var(--fy-mark)]" : ""}`} strokeWidth={1.7} />{n.label}
-            </button></li>); })}
-        </ul>
-      </div>
-      <div className="fy-swirl mx-[18px] mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
-        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]"><Lock className="h-[14px] w-[14px]" strokeWidth={2} /></span>
-        <p className="mt-3 text-[19px] leading-[1.5]">الإيصال موقّع داخل الرابط</p>
-        <p className="mt-1.5 text-xs leading-[1.8] text-[#b9d4c3]">بدون خادم. إيصالات هذا الجهاز: {stats.total || 0}</p>
-      </div>
-    </motion.aside>
+    <aside aria-label="التنقل" className="sticky top-0 hidden h-screen w-64 flex-none flex-col border-e bg-sidebar p-4 lg:flex">
+      <div className="px-2 py-2"><Brand /></div>
+      <p className="mt-6 px-2 text-xs font-medium text-muted-foreground">القائمة</p>
+      <ul className="mt-2 grid gap-1">{NAV.map((n) => { const on = n.id === view, I = n.icon; return (
+        <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={cx("flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors", on ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground")}><I className="size-4" />{n.label}</button></li>); })}</ul>
+      <p className="mt-auto rounded-lg border bg-card p-3 text-xs leading-[1.8] text-muted-foreground">لا ينقل هذا التطبيق أي مال. الدفع يتم من تطبيقك المصرفي، والإيصال موقّع داخل الرابط.</p>
+    </aside>
   );
 }
-function TabBar({ view, go }: { view: View; go: (v: View) => void }) {
+function BottomBar({ view, go, dark, setDark }: { view: View; go: (v: View) => void; dark: boolean; setDark: (b: boolean) => void }) {
   return (
-    <nav aria-label="التنقل" className="fixed inset-x-4 bottom-[calc(14px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[460px] rounded-full border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_0_0_1px_var(--border),0_10px_30px_-4px_rgb(0_0_0/.45)] lg:hidden opacity-100">
-      <ul className="grid grid-cols-3 gap-1">
-        {NAV.map((n) => { const on = n.id === view, Icon = n.icon; return (
-          <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[12px] font-semibold leading-none transition-colors ${on ? "text-[#f2f8f4]" : "text-muted-foreground"}`}>
-            {on ? <motion.span layoutId="tab-pill" className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} /> : null}
-            <Icon className="relative h-[20px] w-[20px]" strokeWidth={1.8} /><span className="relative">{n.label}</span>
-          </button></li>); })}
+    <nav aria-label="التنقل" className="noprint fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(0,0,0,.25)] lg:hidden">
+      <ul className="mx-auto grid max-w-md grid-cols-4">{NAV.map((n) => { const on = n.id === view, I = n.icon; return (
+        <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={cx("flex h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-medium", on ? "text-foreground" : "text-muted-foreground")}><span className={cx("grid h-7 w-12 place-items-center rounded-full", on && "bg-accent")}><I className="size-5" /></span>{n.label}</button></li>); })}
+        <li><button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="flex h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-medium text-muted-foreground"><span className="grid h-7 w-12 place-items-center">{dark ? <Sun className="size-5" /> : <Moon className="size-5" />}</span>{dark ? "فاتح" : "داكن"}</button></li>
       </ul>
     </nav>
   );
 }
-
-function StatCard({ title, value, note, hero, icon: Icon }: { title: string; value: number; note: string; hero?: boolean; icon: LucideIcon }) {
-  return (
-    <motion.article variants={cardV} whileHover={{ y: -4, transition: { duration: 0.45, ease: E_OUT } }} className={`relative min-w-0 rounded-[20px] p-[18px] sm:p-5 ${hero ? "fy-hero" : "bg-card shadow-[var(--fy-shadow)]"}`}>
-      <div className="flex items-start justify-between gap-2"><h2 className="text-[15px] font-medium leading-[1.6]">{title}</h2>
-        <span className={`grid h-9 w-9 flex-none place-items-center rounded-full ${hero ? "bg-[#f1f8f3] text-[var(--fy-950)]" : "fy-ghost"}`}><Icon className="h-[17px] w-[17px]" strokeWidth={1.9} /></span></div>
-      <p className="mt-3 text-[42px] font-bold leading-none tracking-[-0.03em]"><CountUp value={value} /></p>
-      <p className={`mt-3 text-[13px] leading-[1.7] ${hero ? "text-[#c3dccb]" : "text-[var(--fy-text)]"}`}>{note}</p>
-    </motion.article>
-  );
-}
-const inp = "fy-focus h-12 w-full min-w-0 rounded-2xl bg-muted px-4 text-start";
-function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="block text-sm font-medium text-muted-foreground">{label}<div className="mt-1.5 text-foreground">{children}</div></label>; }
-
 /* ---- home ---- */
 const dl = (name: string, text: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+function Chart({ led, reqs }: { led: C.L[]; reqs: C.Q[] }) {
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return C.localDay(d.toISOString()); }), []);
+  const rc = days.map((d) => led.filter((x) => C.localDay(x.at) === d).length), qc = days.map((d) => reqs.filter((x) => C.localDay(x.at) === d).length);
+  const max = Math.max(1, ...rc, ...qc), W = 600, H = 200, pl = 28, pr = 8, pt = 10, pb = 28;
+  const X = (i: number) => pl + (i * (W - pl - pr)) / 6, Y = (v: number) => pt + (1 - v / max) * (H - pt - pb);
+  const line = (a: number[]) => a.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  const empty = rc.every((v) => !v) && qc.every((v) => !v);
+  return (
+    <div>
+      <svg id="chart" viewBox={`0 0 ${W} ${H}`} className="h-64 w-full" role="img" aria-label="الطلبات والإيصالات خلال آخر 7 أيام" dir="ltr">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".25" /><stop offset="1" stopColor="currentColor" stopOpacity=".02" /></linearGradient></defs>
+        {[0, 0.5, 1].map((t) => <g key={t}><line x1={pl} x2={W - pr} y1={Y(max * t)} y2={Y(max * t)} stroke="var(--border)" strokeDasharray="3 3" /><text x={pl - 6} y={Y(max * t) + 4} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">{Math.round(max * t * 10) / 10}</text></g>)}
+        {days.map((d, i) => <text key={d} x={X(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">{d.slice(5)}</text>)}
+        <path d={line(rc) + `L${X(6)},${Y(0)}L${X(0)},${Y(0)}Z`} fill="url(#g1)" style={{ color: "var(--foreground)" }} />
+        <path d={line(rc)} fill="none" stroke="var(--foreground)" strokeWidth="2" />
+        <path d={line(qc)} fill="none" stroke="var(--muted-foreground)" strokeWidth="2" strokeDasharray="4 4" />
+        {rc.map((v, i) => <circle key={i} cx={X(i)} cy={Y(v)} r="3" fill="var(--foreground)"><title>{days[i]}: {v} إيصال</title></circle>)}
+      </svg>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-5 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><i className="h-0.5 w-5 bg-foreground" />إيصالات صادرة</span><span className="flex items-center gap-1.5"><i className="h-0 w-5 border-t-2 border-dashed border-muted-foreground" />طلبات دفع</span></div>
+      {empty ? <p className="mt-2 text-center text-sm text-muted-foreground">لا توجد بيانات بعد. تظهر هنا طلباتك وإيصالاتك الحقيقية.</p> : null}
+    </div>
+  );
+}
 function HomeView() {
   const [paste, setPaste] = useState(""), [err, setErr] = useState("");
   const led = C.getLedger(), reqs = C.getReqs(), td = C.today();
   const todays = led.filter((x) => C.localDay(x.at) === td), total = todays.reduce((s, x) => s + Number(x.amount), 0);
+  const matched = led.filter((x) => { const d = C.parse(x.hash); return d && reqs.some((q) => q.id === d.arr[8]); }).length;
+  const rate = reqs.length ? Math.min(100, (matched / reqs.length) * 100) : 0;
+  const activity = [...reqs.map((q) => ({ id: q.id, at: q.at, text: `طلب دفع ${q.id} بمبلغ ${C.fmt(q.amount)} د.ل`, k: "q" })), ...led.map((x) => ({ id: x.id, at: x.at, text: `إيصال ${x.id} بمبلغ ${C.fmt(x.amount)} د.ل`, k: "x" }))].sort((a, b) => +new Date(b.at) - +new Date(a.at)).slice(0, 6);
   const open = (t: string) => { const m = /#([qx]=.+)$/.exec(t.trim()), s = m ? m[1] : t.trim().replace(/^#/, ""); if (!C.parse(s)) { setErr("هذا ليس رابط طلب أو إيصال صالحاً."); return; } setErr(""); location.hash = s; };
+  const stats: [string, string, string, LucideIcon][] = [["مستلم اليوم (د.ل)", C.fmt(total), "مجموع إيصالاتك اليوم", Coins], ["إيصالات اليوم", String(todays.length), "على هذا الجهاز", Receipt], ["طلبات أُنشئت", String(reqs.length), "على هذا الجهاز", QrCode], ["إجمالي الإيصالات", String(led.length), "في السجل المحلي", ClipboardList]];
   return (
-    <motion.div key="home" variants={viewV} initial="hidden" animate="show" exit="exit">
-      <ViewHead id="h-home" title="اطلب الدفع برمز، واستلم بإيصال موقّع" sub="للمتجر الصغير والمستقل: أنشئ طلب دفع برمز QR يحمل المبلغ وبيانات حسابك، يدفع الزبون من تطبيقه المصرفي، ثم تصدر له إيصالاً موقّعاً يتحقق منه أي شخص. التطبيق لا يحرّك أي مال.">
-        <Magnetic onClick={() => (location.hash = "#new")} className="fy-primary"><QrCode className="h-5 w-5" />طلب دفع جديد</Magnetic>
-      </ViewHead>
-      <div className="grid gap-3 sm:gap-4">
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
-          <StatCard hero title="مستلم اليوم (د.ل)" value={total} note="مجموع إيصالاتك اليوم" icon={Coins} />
-          <StatCard title="إيصالات اليوم" value={todays.length} note="على هذا الجهاز" icon={Receipt} />
-          <StatCard title="طلبات أُنشئت" value={reqs.length} note="على هذا الجهاز" icon={QrCode} />
-        </div>
-        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-          <Card><CardTitle>افتح طلباً أو إيصالاً</CardTitle>
-            <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); open(paste); }}>
-              <input id="paste" dir="ltr" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="https://…#q=…" className="fy-focus h-12 rounded-full bg-muted px-5 text-start" />
-              <div className="flex flex-wrap gap-3"><Magnetic onClick={() => open(paste)} className="fy-primary">فتح والتحقق</Magnetic>
-                <label className="fy-chip fy-focus inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-full px-5 text-sm font-medium"><ImageUp className="h-4 w-4" />مسح QR من صورة<input id="scanfile" type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; const t = await C.decodeImage(f); if (!t) setErr("لم يُعثر على رمز QR في الصورة."); else open(t); }} /></label></div>
-            </form>
-            {err ? <p id="home-err" role="alert" className="mt-3 rounded-2xl bg-[var(--fy-rose-bg)] px-4 py-2.5 text-sm text-[var(--fy-rose)]">{err}</p> : null}
-            <div className="mt-5 border-t border-[var(--border)] pt-4"><p className="mb-2 text-sm text-muted-foreground">أو جرّب بدون إدخال بيانات <span className="ms-1 rounded-full bg-[var(--fy-amber-bg)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--fy-amber)]">بيانات تجريبية</span></p>
-              <div className="grid gap-2 sm:grid-cols-2"><button id="demo-q" type="button" className="fy-ghost fy-focus h-12 rounded-full font-medium" onClick={async () => { location.hash = "#" + C.toHash(await C.demoDoc("q")); }}>طلب دفع (مثال)</button>
-                <button id="demo-x" type="button" className="fy-ghost fy-focus h-12 rounded-full font-medium" onClick={async () => { location.hash = "#" + C.toHash(await C.demoDoc("x")); }}>إيصال (مثال)</button></div></div>
-          </Card>
-          <Card><div className="flex items-center justify-between gap-2"><CardTitle>سجل الإيصالات</CardTitle>{led.length ? <button id="csv" type="button" className="fy-chip fy-focus inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium" onClick={() => dl("daf3a-ledger-" + td + ".csv", C.csv(led))}><Download className="h-4 w-4" />CSV</button> : null}</div>
-            {led.length ? <ul className="mt-3 grid max-h-[320px] gap-2 overflow-auto">{led.slice(0, 30).map((x) => <li key={x.id}><a href={"#" + x.hash} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 hover:bg-[var(--fy-soft)]"><span className="min-w-0"><b className="block">{x.id}</b><small className="block truncate text-[var(--fy-faint)]">{x.payer || "بدون اسم"}</small></span><span className="flex-none font-bold">{C.fmt(x.amount)} د.ل</span></a></li>)}</ul> : <p className="mt-3 leading-[1.9] text-muted-foreground">لا توجد إيصالات بعد. تظهر هنا الإيصالات التي تصدرها من هذا الجهاز.</p>}
-          </Card>
-        </div>
-        <Card><CardTitle>كيف تعمل؟</CardTitle>
-          <ol className="mt-4 grid gap-4 md:grid-cols-3">{["تدخل المبلغ واسم المتجر وبيانات الحساب أو المحفظة. يُنشأ رابط ورمز QR موقّعان بمفتاح متجرك.", "الزبون يمسح الرمز فيرى المبلغ وبيانات الدفع ويتأكد أنها لم تتغير، ثم يدفع بنفسه من تطبيقه المصرفي.", "عند وصول المبلغ إلى حسابك تضغط «إصدار إيصال»، فيُوقَّع إيصال برقم فريد ويدخل سجلك اليومي."].map((t, i) => <li key={i} className="flex gap-3 leading-[1.9]"><span className="fy-primary grid h-8 w-8 flex-none place-items-center rounded-full text-sm font-bold">{i + 1}</span><span className="text-muted-foreground">{t}</span></li>)}</ol>
-        </Card>
-        <Card><CardTitle>ما الذي لا يفعله؟</CardTitle>
-          <ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.9] text-muted-foreground"><li>لا ينقل المال ولا يتصل بأي مصرف أو منصة دفع. الدفع يتم خارج التطبيق.</li><li>لا يتحقق من وصول المال. أنت من يؤكد الاستلام بإصدار الإيصال.</li><li>لا يتحقق من هوية المتجر. يظهر فقط أن الإيصال وُقّع بمفتاح محدد.</li><li>ليس نظام محاسبة معتمداً ولا فاتورة ضريبية. صلاحيته القانونية كإيصال لم نتحقق منها.</li><li>لا يوجد مستخدمون حتى الآن، وهو نموذج أولي يعمل فعلاً.</li></ul>
-        </Card>
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{stats.map(([l, v, h, I]) => (
+        <Card key={l}><CardHeader className="flex-row items-center justify-between gap-2 space-y-0 p-4 pb-2 sm:p-6 sm:pb-2"><h2 className="text-sm font-medium">{l}</h2><I aria-hidden className="size-5 text-muted-foreground" /></CardHeader><CardContent className="p-4 pt-0 sm:p-6 sm:pt-0"><p className="text-2xl font-semibold tabular-nums">{v}</p><p className="text-xs text-muted-foreground">{h}</p></CardContent></Card>))}</div>
+      <Card><CardHeader><CardTitle>الطلبات والإيصالات</CardTitle><CardDesc>عدد الطلبات المنشأة والإيصالات الصادرة من هذا الجهاز خلال آخر 7 أيام</CardDesc></CardHeader><CardContent><Chart led={led} reqs={reqs} /></CardContent></Card>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card><CardHeader><CardTitle>افتح طلباً أو إيصالاً</CardTitle><CardDesc>الصق الرابط أو اقرأ رمز QR من صورة</CardDesc></CardHeader><CardContent>
+          <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); open(paste); }}>
+            <input id="paste" dir="ltr" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="https://…#q=…" className={inp} />
+            <div className="flex flex-wrap gap-2"><button type="submit" className={btnP}>فتح والتحقق</button>
+              <label className={btnO + " cursor-pointer"}><ImageUp className="size-4" />مسح QR من صورة<input id="scanfile" type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; const t = await C.decodeImage(f); if (!t) setErr("لم يُعثر على رمز QR في الصورة."); else open(t); }} /></label></div>
+          </form>
+          {err ? <p id="home-err" role="alert" className="mt-3 rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive">{err}</p> : null}
+          <div className="mt-5 border-t pt-4"><p className="mb-2 text-sm text-muted-foreground">أو جرّب بدون إدخال بيانات <Badge tone="warn">بيانات تجريبية</Badge></p>
+            <div className="grid gap-2 sm:grid-cols-2"><button id="demo-q" type="button" className={btnO} onClick={async () => { location.hash = "#" + C.toHash(await C.demoDoc("q")); }}>طلب دفع (مثال)</button><button id="demo-x" type="button" className={btnO} onClick={async () => { location.hash = "#" + C.toHash(await C.demoDoc("x")); }}>إيصال (مثال)</button></div></div>
+        </CardContent></Card>
+        <Card><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle>سجل الإيصالات</CardTitle>{led.length ? <button id="csv" type="button" className={btnO + " h-9"} onClick={() => dl("daf3a-ledger-" + td + ".csv", C.csv(led))}><Download className="size-4" />CSV</button> : null}</div><CardDesc>الإيصالات التي أصدرتها من هذا الجهاز</CardDesc></CardHeader><CardContent>
+          {led.length ? <ul className="grid max-h-[280px] gap-2 overflow-auto">{led.slice(0, 30).map((x) => <li key={x.id}><a href={"#" + x.hash} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 hover:bg-accent"><span className="min-w-0"><b className="block text-sm">{x.id}</b><small className="block truncate text-muted-foreground">{x.payer || "بدون اسم"}</small></span><span className="flex-none text-sm font-semibold tabular-nums">{C.fmt(x.amount)} د.ل</span></a></li>)}</ul> : <p className="text-sm leading-[1.9] text-muted-foreground">لا توجد إيصالات بعد. تظهر هنا الإيصالات التي تصدرها.</p>}
+        </CardContent></Card>
+        <Card><CardHeader><CardTitle>إيصالات مقابل الطلبات</CardTitle><CardDesc>نسبة الطلبات التي صدر لها إيصال</CardDesc></CardHeader><CardContent><div className="flex items-center gap-3"><Progress value={rate} label="نسبة الطلبات التي صدر لها إيصال" /><span className="shrink-0 text-xs text-muted-foreground tabular-nums">{reqs.length ? Math.round(rate) + "%" : "لا طلبات"}</span></div>
+          <p className="mt-2 text-xs text-muted-foreground">محسوبة من طلباتك وإيصالاتك المحفوظة على هذا الجهاز فقط.</p></CardContent></Card>
+        <Card><CardHeader><CardTitle>آخر النشاط</CardTitle><CardDesc>آخر الطلبات والإيصالات على هذا الجهاز</CardDesc></CardHeader><CardContent>
+          {activity.length ? <ol className="grid gap-3">{activity.map((a) => <li key={a.k + a.id} className="flex items-start gap-3"><span className="grid size-8 flex-none place-items-center rounded-full bg-muted">{a.k === "q" ? <QrCode className="size-4" /> : <Receipt className="size-4" />}</span><div className="min-w-0"><p className="text-sm leading-snug">{a.text}</p><p dir="ltr" className="text-start text-xs text-muted-foreground">{new Date(a.at).toLocaleString("en-GB")}</p></div></li>)}</ol> : <p className="text-sm text-muted-foreground">لا يوجد نشاط بعد.</p>}
+        </CardContent></Card>
       </div>
-    </motion.div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card><CardHeader><CardTitle>كيف تعمل؟</CardTitle></CardHeader><CardContent><ol className="grid gap-3 text-sm leading-[1.9] text-muted-foreground">{["تدخل المبلغ واسم المتجر وبيانات الحساب. يُنشأ رابط ورمز QR موقّعان بمفتاح متجرك.", "الزبون يمسح الرمز، يتأكد أن المبلغ والبيانات لم تتغير، ثم يدفع بنفسه من تطبيقه المصرفي.", "عند وصول المبلغ تضغط «إصدار إيصال»، فيُوقَّع إيصال برقم فريد ويدخل سجلك."].map((t, i) => <li key={i} className="flex gap-3"><span className="grid size-6 flex-none place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>{t}</li>)}</ol></CardContent></Card>
+        <Card><CardHeader><CardTitle>ما الذي لا يفعله؟</CardTitle></CardHeader><CardContent><ul className="list-disc space-y-2 ps-5 text-sm leading-[1.9] text-muted-foreground"><li>لا ينقل المال ولا يتصل بأي مصرف أو منصة دفع.</li><li>لا يتحقق من وصول المال. أنت من يؤكد الاستلام بإصدار الإيصال.</li><li>لا يتحقق من هوية المتجر. يظهر فقط أن الإيصال وُقّع بمفتاح محدد.</li><li>ليس نظام محاسبة معتمداً ولا فاتورة ضريبية، وصلاحيته القانونية لم نتحقق منها.</li><li>لا يوجد مستخدمون حتى الآن، وهو نموذج أولي يعمل فعلاً.</li></ul></CardContent></Card>
+      </div>
+    </div>
   );
 }
-
 /* ---- new ---- */
 function NewView() {
   const [f, setF] = useState({ shop: localStorage.getItem("daf3a-shop") || "", amt: "", pay: localStorage.getItem("daf3a-pay") || "", note: "" }), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
@@ -139,24 +130,20 @@ function NewView() {
     C.pushReq(d); setBusy(false); location.hash = "#" + C.toHash(d);
   };
   return (
-    <motion.div key="new" variants={viewV} initial="hidden" animate="show" exit="exit">
-      <ViewHead id="h-new" title="طلب دفع جديد" sub="المبلغ بالدينار الليبي. بيانات الدفع تكتبها كما تريد أن تظهر للزبون." />
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-        <Card><CardTitle>التفاصيل</CardTitle><div className="mt-4 grid gap-4">
-          <Field label="اسم المتجر"><input id="d-shop" className={inp} value={f.shop} onChange={set("shop")} maxLength={80} /></Field>
-          <Field label="المبلغ (د.ل)"><input id="d-amt" dir="ltr" inputMode="decimal" className={inp} value={f.amt} onChange={set("amt")} maxLength={12} /></Field>
-          <Field label="ملاحظة (اختياري)"><input id="d-note" className={inp} value={f.note} onChange={set("note")} maxLength={200} /></Field>
-        </div></Card>
-        <div className="grid content-start gap-3 sm:gap-4">
-          <Card><CardTitle>بيانات الدفع</CardTitle><div className="mt-4"><Field label="رقم الحساب أو المحفظة، ومعه اسم المصرف أو الخدمة"><textarea id="d-pay" className="fy-focus min-h-24 w-full rounded-2xl bg-muted p-4 text-start" value={f.pay} onChange={set("pay")} maxLength={200} /></Field></div></Card>
-          {err ? <p id="new-err" role="alert" className="rounded-2xl bg-[var(--fy-rose-bg)] px-4 py-2.5 text-sm text-[var(--fy-rose)]">{err}</p> : null}
-          <Magnetic onClick={create} className="fy-primary"><span id="create">{busy ? "جارٍ الإنشاء…" : "إنشاء الطلب ورمز QR"}</span></Magnetic>
-        </div>
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card><CardHeader><CardTitle>التفاصيل</CardTitle><CardDesc>المبلغ بالدينار الليبي.</CardDesc></CardHeader><CardContent className="grid gap-4">
+        <Field label="اسم المتجر"><input id="d-shop" className={inp} value={f.shop} onChange={set("shop")} maxLength={80} /></Field>
+        <Field label="المبلغ (د.ل)"><input id="d-amt" dir="ltr" inputMode="decimal" className={inp} value={f.amt} onChange={set("amt")} maxLength={12} /></Field>
+        <Field label="ملاحظة (اختياري)"><input id="d-note" className={inp} value={f.note} onChange={set("note")} maxLength={200} /></Field>
+      </CardContent></Card>
+      <div className="grid content-start gap-6">
+        <Card><CardHeader><CardTitle>بيانات الدفع</CardTitle><CardDesc>رقم الحساب أو المحفظة، ومعه اسم المصرف أو الخدمة.</CardDesc></CardHeader><CardContent><textarea id="d-pay" aria-label="بيانات الدفع" className={inp + " min-h-24 h-auto"} value={f.pay} onChange={set("pay")} maxLength={200} /></CardContent></Card>
+        {err ? <p id="new-err" role="alert" className="rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive">{err}</p> : null}
+        <button type="button" onClick={create} className={btnP + " h-11"}><span id="create">{busy ? "جارٍ الإنشاء…" : "إنشاء الطلب ورمز QR"}</span></button>
       </div>
-    </motion.div>
+    </div>
   );
 }
-
 /* ---- doc ---- */
 function DocView({ d, demo }: { d: C.Doc; demo: boolean }) {
   const [ok, setOk] = useState<boolean | null>(null), [fpr, setFpr] = useState(""), [payer, setPayer] = useState(""), [copied, setCopied] = useState(false), [pc, setPc] = useState(false);
@@ -164,91 +151,73 @@ function DocView({ d, demo }: { d: C.Doc; demo: boolean }) {
   const link = location.href.split("#")[0] + "#" + C.toHash(d);
   let qr = ""; try { qr = C.qrDataUrl(link, 3); } catch {}
   const q = d.kind === "q", mine = C.b64uEnc(d.pub) === C.myPub();
-  const issue = async () => {
-    const x = await C.makeDoc("x", ["1", "X", C.rid("X"), d.arr[3], d.arr[4], payer.trim().slice(0, 80), d.arr[6], C.nowIso(), d.arr[2]]);
-    C.pushLedger(x); location.hash = "#" + C.toHash(x);
-  };
+  const issue = async () => { const x = await C.makeDoc("x", ["1", "X", C.rid("X"), d.arr[3], d.arr[4], payer.trim().slice(0, 80), d.arr[6], C.nowIso(), d.arr[2]]); C.pushLedger(x); location.hash = "#" + C.toHash(x); };
   const msg = ok === null ? "جارٍ التحقق…" : ok ? (q ? "الطلب سليم: المبلغ وبيانات الدفع لم تتغير منذ إنشائه." : "الإيصال سليم: لم يتغير شيء منذ توقيعه.") : "تحذير: الوثيقة معدَّلة أو توقيعها غير صالح. لا تدفع ولا تعتمد عليها.";
+  const row = (k: string, v: ReactNode) => <div className="rounded-md border px-4 py-3"><dt className="text-sm text-muted-foreground">{k}</dt><dd className="mt-0.5 break-words font-medium">{v}</dd></div>;
   return (
-    <motion.div key="doc" variants={viewV} initial="hidden" animate="show" exit="exit">
-      <div id="status" role="status" className={`mb-3 rounded-2xl px-4 py-3 leading-[1.8] ${ok === false ? "bg-[var(--fy-rose-bg)] text-[var(--fy-rose)]" : "bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]"}`}>{ok === false ? <ShieldAlert className="me-2 inline h-5 w-5" /> : <Check className="me-2 inline h-5 w-5" />}{msg}{demo ? " (بيانات تجريبية: مثال)" : ""}</div>
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-[1fr_300px]">
-        <Card><div id="paper">
-          <p className="text-sm text-muted-foreground">{q ? "طلب دفع" : "إيصال استلام"} <span dir="ltr" className="ms-2">{d.arr[2]}</span></p>
-          <h1 id="d-title" className="mt-1 break-words text-[26px] font-bold leading-[1.4]">{d.arr[3]}</h1>
-          <p className="mt-3 text-[44px] font-bold leading-none tracking-[-0.03em] text-[var(--fy-mark)]"><span id="d-amount">{C.fmt(d.arr[4])}</span> <small className="text-xl font-medium text-muted-foreground">د.ل</small></p>
-          <dl className="mt-5 grid gap-3">
-            {q ? <div className="rounded-2xl bg-muted px-4 py-3"><dt className="flex items-center justify-between text-sm text-muted-foreground">بيانات الدفع<button type="button" id="copy-pay" className="fy-focus rounded-full px-3 py-1 text-[var(--fy-text)]" onClick={() => { navigator.clipboard?.writeText(d.arr[5]).catch(() => {}); setPc(true); setTimeout(() => setPc(false), 1500); }}>{pc ? "نُسخ" : "نسخ"}</button></dt><dd className="mt-0.5 whitespace-pre-wrap break-words font-medium">{d.arr[5]}</dd></div>
-              : <div className="rounded-2xl bg-muted px-4 py-3"><dt className="text-sm text-muted-foreground">الدافع</dt><dd className="mt-0.5 break-words font-medium">{d.arr[5] || "بدون اسم"}</dd></div>}
-            {d.arr[6] ? <div className="rounded-2xl bg-muted px-4 py-3"><dt className="text-sm text-muted-foreground">ملاحظة</dt><dd className="mt-0.5 break-words font-medium">{d.arr[6]}</dd></div> : null}
-            <div className="rounded-2xl bg-muted px-4 py-3"><dt className="text-sm text-muted-foreground">{q ? "وقت الإنشاء" : "وقت الاستلام"}</dt><dd dir="ltr" className="mt-0.5 text-start font-medium">{new Date(d.arr[7]).toLocaleString("en-GB")}</dd></div>
-            {!q ? <div className="rounded-2xl bg-muted px-4 py-3"><dt className="text-sm text-muted-foreground">رقم الطلب</dt><dd dir="ltr" className="mt-0.5 text-start font-medium">{d.arr[8]}</dd></div> : null}
-            <div className="rounded-2xl bg-muted px-4 py-3"><dt className="text-sm text-muted-foreground">بصمة مفتاح المتجر (لا تثبت هوية المتجر)</dt><dd dir="ltr" id="fpr" className="mt-0.5 text-start font-mono text-sm">{fpr}</dd></div>
+    <div>
+      <div id="status" role="status" className={cx("mb-4 flex items-start gap-2 rounded-lg border px-4 py-3 text-sm leading-[1.8]", ok === false ? "border-destructive/50 text-destructive" : "bg-muted")}>{ok === false ? <ShieldAlert className="mt-1 size-4 flex-none" /> : <Check className="mt-1 size-4 flex-none" />}<span>{msg}{demo ? " (بيانات تجريبية: مثال)" : ""}</span></div>
+      <div className="grid gap-6 md:grid-cols-[1fr_300px]">
+        <Card><CardHeader><p className="text-sm text-muted-foreground">{q ? "طلب دفع" : "إيصال استلام"} <span dir="ltr" className="ms-2">{d.arr[2]}</span></p><h1 id="d-title" className="break-words text-2xl font-semibold">{d.arr[3]}</h1>
+          <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums"><span id="d-amount">{C.fmt(d.arr[4])}</span> <small className="text-xl font-medium text-muted-foreground">د.ل</small></p></CardHeader>
+          <CardContent><div id="paper"><dl className="grid gap-3">
+            {q ? row(<span className="flex items-center justify-between">بيانات الدفع</span>, <><span className="whitespace-pre-wrap">{d.arr[5]}</span><button type="button" id="copy-pay" className="ms-3 rounded-md border px-2 py-0.5 text-xs" onClick={() => { copy(d.arr[5]); setPc(true); setTimeout(() => setPc(false), 1500); }}>{pc ? "نُسخ" : "نسخ"}</button></>) : row("الدافع", d.arr[5] || "بدون اسم")}
+            {d.arr[6] ? row("ملاحظة", d.arr[6]) : null}
+            {row(q ? "وقت الإنشاء" : "وقت الاستلام", <span dir="ltr" className="block text-start">{new Date(d.arr[7]).toLocaleString("en-GB")}</span>)}
+            {!q ? row("رقم الطلب", <span dir="ltr" className="block text-start">{d.arr[8]}</span>) : null}
+            {row("بصمة مفتاح المتجر (لا تثبت هوية المتجر)", <span dir="ltr" id="fpr" className="block text-start font-mono text-sm">{fpr}</span>)}
           </dl>
-          {q ? <p className="mt-4 rounded-2xl border border-dashed border-[var(--border)] p-4 text-sm leading-[1.9] text-muted-foreground">ادفع من تطبيقك المصرفي بالبيانات أعلاه. هذه الصفحة لا تنقل أي مال، ولا تعرف إن تم الدفع.</p> : null}
-        </div>
-          {q && mine && ok ? <div className="mt-3 rounded-2xl bg-muted p-4"><p className="font-medium">وصل المبلغ إلى حسابك؟</p><input id="payer" className="fy-focus mt-3 h-12 w-full rounded-full bg-[var(--card)] px-5 text-start" placeholder="اسم الدافع (اختياري)" value={payer} onChange={(e) => setPayer(e.target.value)} maxLength={80} /><button id="issue" type="button" onClick={issue} className="fy-primary mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full font-medium"><Receipt className="h-5 w-5" />إصدار إيصال موقّع</button></div> : null}
-        </Card>
-        <Card><CardTitle>رمز QR</CardTitle>
-          <div id="qr" className="mx-auto mt-4 grid place-items-center rounded-2xl bg-white p-3">{qr ? <img alt="رمز QR" src={qr} width={236} height={236} style={{ width: 236, height: 236 }} /> : <p className="p-6 text-sm text-black">الرابط أطول من أن يحمله رمز QR.</p>}</div>
-          <div className="mt-4 grid gap-2"><button id="copy" type="button" className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium" onClick={() => { copy(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}{copied ? "نُسخ" : "نسخ الرابط"}</button>
-            <button type="button" className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium" onClick={() => window.print()}><Printer className="h-5 w-5" />طباعة</button></div>
-        </Card>
+            {q ? <p className="mt-4 rounded-md border border-dashed p-4 text-sm leading-[1.9] text-muted-foreground">ادفع من تطبيقك المصرفي بالبيانات أعلاه. هذه الصفحة لا تنقل أي مال، ولا تعرف إن تم الدفع.</p> : null}</div>
+            {q && mine && ok ? <div className="mt-4 rounded-lg border bg-muted/50 p-4"><p className="font-medium">وصل المبلغ إلى حسابك؟</p><input id="payer" className={inp + " mt-3"} placeholder="اسم الدافع (اختياري)" value={payer} onChange={(e) => setPayer(e.target.value)} maxLength={80} /><button id="issue" type="button" onClick={issue} className={btnP + " mt-3 w-full"}><Receipt className="size-4" />إصدار إيصال موقّع</button></div> : null}
+          </CardContent></Card>
+        <Card className="self-start"><CardHeader><CardTitle>رمز QR</CardTitle></CardHeader><CardContent>
+          <div id="qr" className="mx-auto grid place-items-center rounded-md border bg-white p-3">{qr ? <img alt="رمز QR" src={qr} width={236} height={236} style={{ width: 236, height: 236 }} /> : <p className="p-6 text-sm text-black">الرابط أطول من أن يحمله رمز QR.</p>}</div>
+          <div className="mt-4 grid gap-2"><button id="copy" type="button" className={btnO} onClick={() => { copy(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}{copied ? "نُسخ" : "نسخ الرابط"}</button>
+            <button type="button" className={btnO} onClick={() => window.print()}><Printer className="size-4" />طباعة</button></div>
+        </CardContent></Card>
       </div>
-    </motion.div>
+    </div>
   );
 }
-
-function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; setDark: (b: boolean) => void; accent: string; setAccent: (a: string) => void }) {
+const ACCENTS_NOTE = "";
+function SettingsView({ dark, setDark }: { dark: boolean; setDark: (b: boolean) => void }) {
   return (
-    <motion.div key="settings" variants={viewV} initial="hidden" animate="show" exit="exit">
-      <ViewHead id="h-set" title="الإعدادات" sub="المظهر وحدود المشروع." />
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-        <Card><CardTitle>المظهر</CardTitle><div className="mt-4"><Seg id="theme" label="السمة" value={dark ? "dark" : "light"} onChange={(v) => setDark(v === "dark")} options={[{ id: "light", label: "فاتح" }, { id: "dark", label: "داكن" }]} /></div>
-          <p className="mb-2 mt-5 text-sm font-medium text-muted-foreground">اللون</p>
-          <div className="flex gap-3">{ACCENTS.map((a) => <button key={a[0]} type="button" aria-label={a[1]} aria-pressed={accent === a[0]} onClick={() => setAccent(a[0])} className="fy-focus grid h-11 w-11 place-items-center rounded-full" style={{ background: a[0], boxShadow: accent === a[0] ? "0 0 0 3px var(--card),0 0 0 5px " + a[0] : "none" }}>{accent === a[0] ? <Check className="h-5 w-5 text-white" /> : null}</button>)}</div></Card>
-        <Card><CardTitle>حدود صريحة</CardTitle><ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.9] text-muted-foreground"><li>لا يوجد مستخدمون حتى الآن، وهو نموذج أولي يعمل فعلاً.</li><li>لا ينقل أي مال ولا يتصل بأي مصرف.</li><li>مفتاح التوقيع محفوظ في متصفح الجهاز. فقدان بيانات المتصفح يعني فقدان سجل الإيصالات ومفتاح المتجر، لذا صدّر CSV دورياً.</li><li>الإيصالات الصادرة تبقى سليمة التحقق بعد ذلك.</li></ul></Card>
-      </div>
-    </motion.div>
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card><CardHeader><CardTitle>المظهر</CardTitle><CardDesc>الوضع الفاتح أو الداكن.</CardDesc></CardHeader><CardContent><div role="group" aria-label="السمة" className="inline-flex rounded-md border p-1">{[["light", "فاتح"], ["dark", "داكن"]].map(([k, l]) => <button key={k} type="button" aria-pressed={(dark ? "dark" : "light") === k} onClick={() => setDark(k === "dark")} className={cx("h-9 rounded px-5 text-sm font-medium", (dark ? "dark" : "light") === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{l}</button>)}</div></CardContent></Card>
+      <Card><CardHeader><CardTitle>حدود صريحة</CardTitle></CardHeader><CardContent><ul className="list-disc space-y-2 ps-5 text-sm leading-[1.9] text-muted-foreground"><li>لا يوجد مستخدمون حتى الآن، وهو نموذج أولي يعمل فعلاً.</li><li>لا ينقل أي مال ولا يتصل بأي مصرف.</li><li>مفتاح التوقيع محفوظ في متصفح الجهاز. فقدان بيانات المتصفح يعني فقدان سجل الإيصالات ومفتاح المتجر، لذا صدّر CSV دورياً.</li><li>الإيصالات الصادرة تبقى سليمة التحقق بعد ذلك.</li></ul></CardContent></Card>
+    </div>
   );
 }
-const ACCENTS = [["#8a5a0b", "ذهبي"], ["#1d7347", "أخضر"], ["#1f4e8c", "أزرق"], ["#6d3f9e", "بنفسجي"]];
-
+const TITLES: Record<View, string> = { home: "لوحة دفعة", new: "طلب دفع جديد", settings: "الإعدادات" };
 export default function App() {
-  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("daf3a-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("daf3a-accent") || "#8a5a0b");
+  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("daf3a-dark") === "1");
   const [, tick] = useState(0);
-  useEffect(() => { const h = () => { setHash(location.hash.slice(1)); scrollTop(); tick((x) => x + 1); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
-  useEffect(() => { localStorage.setItem("daf3a-dark", dark ? "1" : "0"); localStorage.setItem("daf3a-accent", accent); document.documentElement.style.background = dark ? "#0a0e0b" : "#e9ebe9"; }, [dark, accent]);
+  useEffect(() => { const h = () => { setHash(location.hash.slice(1)); window.scrollTo(0, 0); tick((x) => x + 1); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
+  useEffect(() => { localStorage.setItem("daf3a-dark", dark ? "1" : "0"); document.documentElement.classList.toggle("dark", dark); }, [dark]);
   const isDoc = /^[qx]=/.test(hash), parsed = useMemo(() => (isDoc ? C.parse(hash) : null), [hash, isDoc]);
   const view: View = hash === "new" ? "new" : hash === "settings" ? "settings" : "home";
   const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#"; };
-  const stats = { total: C.getLedger().length };
+  const title = parsed ? (parsed.kind === "q" ? "طلب دفع" : "إيصال استلام") : TITLES[view];
   return (
-    <MotionConfig reducedMotion="user">
-      <style>{STYLE}{FONT_CSS}{"@media print{.fy-root>div>aside,.fy-root nav,.fy-root header,.fy-root footer{display:none!important}.fy-root{background:#fff!important}}"}</style>
-      <div dir="rtl" lang="ar" className={`fy-root min-h-screen ${dark ? "fy-dark" : ""}`} style={{ ["--fy-a" as any]: accent }}>
-        <div className="mx-auto flex max-w-[1500px] gap-5 p-3 pb-[120px] lg:p-5 lg:pb-5">
-          <Sidebar view={view} go={go} stats={stats} />
-          <div className="min-w-0 flex-1">
-            <header className="mb-5 flex items-center gap-3 px-1 pt-1">
-              <a href="#" className="flex items-center gap-2.5 lg:hidden"><Logo className="h-10 w-10 text-[var(--fy-mark)]" /><Wordmark size={32} /></a>
-              <span className="ms-auto hidden items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-muted-foreground shadow-[var(--fy-shadow)] sm:flex"><span className="h-2 w-2 rounded-full bg-[var(--fy-700)]" />يعمل بدون إنترنت بعد أول تحميل</span>
-              <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="fy-focus ms-auto grid h-11 w-11 place-items-center rounded-full bg-card shadow-[var(--fy-shadow)] sm:ms-0">{dark ? <Sun className="h-5 w-5" strokeWidth={1.7} /> : <Moon className="h-5 w-5" strokeWidth={1.7} />}</button>
-            </header>
-            <main>
-              {isDoc && !parsed ? <Card><p role="alert" className="text-[var(--fy-rose)]">الرابط غير صالح أو مقطوع.</p><a href="#" className="fy-primary mt-3 flex h-12 items-center justify-center rounded-full font-medium">الرئيسية</a></Card> : null}
-              <AnimatePresence mode="wait">
-                {parsed ? <DocView key={C.toHash(parsed).slice(-20)} d={parsed} demo={C.isDemo(parsed)} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <HomeView key="h" />}
-              </AnimatePresence>
-            </main>
-            <footer className="mt-8 border-t border-[var(--border)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
-              <p>دفعة نموذج تجريبي مفتوح المصدر. لا ينقل أي مال ولا يحفظ بيانات خارج جهازك.</p>
-              <p>التصميم مبني على قطعة مجانية «Project Management Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: IBM Plex Sans Arabic وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
-            </footer>
-          </div>
-        </div>
-        <TabBar view={view} go={go} />
+    <div dir="rtl" lang="ar" className="flex min-h-screen bg-background text-foreground">
+      <Sidebar view={view} go={go} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background px-4 sm:px-6">
+          <a href="#" className="lg:hidden" aria-label="دفعة: الرئيسية"><Brand /></a>
+          <h1 className="hidden truncate text-lg font-semibold lg:block">{title}</h1>
+          <div className="ms-auto flex items-center gap-1"><span className="me-2 hidden items-center gap-2 text-sm text-muted-foreground sm:flex"><span className="size-2 rounded-full bg-emerald-500" />يعمل بدون إنترنت بعد أول تحميل</span>
+            <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="inline-flex size-10 items-center justify-center rounded-md hover:bg-accent">{dark ? <Sun className="size-5" /> : <Moon className="size-5" />}</button></div>
+        </header>
+        <main className="flex flex-1 flex-col gap-6 p-4 pb-28 sm:p-6 lg:pb-6">
+          {isDoc && !parsed ? <Card><CardContent className="pt-6"><p role="alert" className="text-destructive">الرابط غير صالح أو مقطوع.</p><a href="#" className={btnP + " mt-3"}>الرئيسية</a></CardContent></Card> : null}
+          {parsed ? <DocView key={C.toHash(parsed).slice(-20)} d={parsed} demo={C.isDemo(parsed)} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView dark={dark} setDark={setDark} /> : <HomeView key="h" />}
+          <footer className="mt-4 border-t pt-4 text-[13px] leading-[1.9] text-muted-foreground">
+            <p>دفعة نموذج تجريبي مفتوح المصدر. لا ينقل أي مال ولا يحفظ بيانات خارج جهازك.</p>
+            <p>التصميم مبني على نمط لوحة تحكم shadcn/ui. الخطوط: IBM Plex Sans Arabic وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
+          </footer>
+        </main>
       </div>
-    </MotionConfig>
+      <BottomBar view={view} go={go} dark={dark} setDark={setDark} />
+    </div>
   );
 }
