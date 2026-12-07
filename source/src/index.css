@@ -22,3 +22,6 @@ section.fin{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border
 .dark section.fin{border-color:rgba(255,255,255,.1)}
 aside{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 button.bg-primary,a.bg-primary{box-shadow:0 0 0 1px rgba(52,211,153,.4),0 8px 24px -10px rgba(52,211,153,.55);font-weight:600}
+.tab a{display:inline-block;padding-block:12px}
+
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important}*{box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important}button,[role=status],.noprint,nav,header,footer,aside,.fy-dock,.fy-top,.dock{display:none!important}}

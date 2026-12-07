@@ -32,7 +32,7 @@ function Logo({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-const Brand = ({ land }: { land?: boolean }) => <a href={land ? "#" : "#app"} className="flex items-center gap-2.5 font-semibold"><span className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground"><Logo className="size-5" /></span><WM size={30} /></a>;
+const Brand = ({ land }: { land?: boolean }) => <a href={land ? "#" : "#app"} aria-label="الرئيسية" className="flex items-center gap-2.5 font-semibold"><span className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground"><Logo className="size-5" /></span><WM size={30} /></a>;
 /* ---- shell ---- */
 function Sidebar({ view, go }: { view: View; go: (v: View) => void }) {
   return (
@@ -79,6 +79,11 @@ function Chart({ led, reqs }: { led: C.L[]; reqs: C.Q[] }) {
       {empty ? <p className="mt-2 text-center text-sm text-muted-foreground">لا توجد بيانات بعد. تظهر هنا طلباتك وإيصالاتك الحقيقية.</p> : null}
     </div>
   );
+}
+function FirstRun({ k, title, steps }: { k: string; title: string; steps: string[] }) {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(k) !== "1"; } catch { return true; } });
+  if (!on) return null;
+  return <section id="firstrun" aria-label="البداية السريعة" className="noprint mb-4 rounded-3xl border border-[var(--border)] bg-muted p-5"><div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold">{title}</h2><button id="fr-close" type="button" onClick={() => { try { localStorage.setItem(k, "1"); } catch {} setOn(false); }} className="h-11 flex-none rounded-full px-4 text-sm font-medium underline">فهمت، أخفِ</button></div><ol className="mt-3 grid gap-2.5 text-sm leading-[1.9]">{steps.map((t, i) => <li key={i} className="flex gap-3"><b className="grid h-7 w-7 flex-none place-items-center rounded-full bg-card">{i + 1}</b><span>{t}</span></li>)}</ol></section>;
 }
 function HomeView() {
   const [paste, setPaste] = useState(""), [err, setErr] = useState(""), [fq, setFq] = useState(""), [fd, setFd] = useState("");
@@ -225,7 +230,7 @@ export default function App() {
         </header>
         <main className="flex flex-1 flex-col gap-6 p-4 pb-28 sm:p-6 lg:pb-6">
           {isDoc && !parsed ? <Card><CardContent className="pt-6"><p role="alert" className="text-destructive">الرابط غير صالح أو مقطوع.</p><a href="#app" className={btnP + " mt-3"}>الرئيسية</a></CardContent></Card> : null}
-          {parsed ? <DocView key={C.toHash(parsed).slice(-20)} d={parsed} demo={C.isDemo(parsed)} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView dark={dark} setDark={setDark} /> : <HomeView key="h" />}
+          {parsed ? <DocView key={C.toHash(parsed).slice(-20)} d={parsed} demo={C.isDemo(parsed)} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView dark={dark} setDark={setDark} /> : <><FirstRun k="daf3a-fr" title="ثلاث خطوات للبدء" steps={["أنشئ طلب دفع: اسم المتجر والمبلغ وبيانات حسابك.", "أرِ الزبون رمز QR أو أرسل له الرابط، فيدفع من تطبيقه المصرفي.", "أنشئ له إيصالاً موقّعاً بعد وصول المبلغ إلى حسابك. الدفع نفسه لا يتم داخل هذا التطبيق."]} /><HomeView key="h" /></>}
           <footer className="mt-4 border-t pt-4 text-[13px] leading-[1.9] text-muted-foreground">
             <p>دفعة نموذج أولي مفتوح المصدر. لا ينقل أي مال ولا يحفظ بيانات خارج جهازك.</p>
             <p>التصميم مبني على نمط لوحة تحكم shadcn/ui. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
