@@ -2,6 +2,7 @@ import { WM } from "./wm";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, ClipboardList, Coins, Copy, Download, ImageUp, LayoutDashboard, Moon, Printer, QrCode, Receipt, Settings, ShieldAlert, Sun, SquarePlus, type LucideIcon, Share2, Upload } from "./icons";
 import * as C from "./core";
+import Land from "./Land";
 import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
@@ -195,43 +196,6 @@ function SettingsView({ dark, setDark }: { dark: boolean; setDark: (b: boolean) 
     </div>
   );
 }
-const LAND_STEPS = [["أنشئ طلب الدفع", "تكتب المبلغ بالدينار الليبي وملاحظة قصيرة وبيانات الدفع التي تريد أن يراها الزبون. يظهر رابط ورمز QR يمكن إرساله بواتساب أو طباعته."], ["أصدر الإيصال", "بعد أن تتأكد أن المبلغ وصل إلى حسابك، تصدر إيصالاً موقّعاً بمفتاح متجرك. المفتاح ينشئه المتصفح ويبقى على جهازك."], ["تحقّق وتتبّع", "أي شخص يفتح رابط الإيصال يرى إن كان سليماً أم عُدّل بعد التوقيع، وتحتفظ بسجل إيصالاتك مع تصدير CSV ونسخة احتياطية."]];
-const LAND_LIMITS = ["لا ينقل التطبيق أي مال ولا يتصل بأي مصرف. الدفع يتم من تطبيق الزبون المصرفي كما هو.", "لا يتحقق من وصول المبلغ فعلاً. تأكد من حسابك قبل إصدار الإيصال.", "الإيصال يثبت أن النص لم يتغير ولا يثبت هوية المتجر. بصمة المفتاح للمطابقة فقط.", "البيانات على جهازك فقط. إن مسحت المتصفح فقدتها، فاحفظ نسخة احتياطية.", "نموذج أولي يعمل فعلاً، وليس له مستخدمون حتى الآن."];
-function HeroVisual() {
-  const [qr] = useState(() => { try { return C.qrDataUrl(location.href.split("#")[0], 4); } catch { return ""; } });
-  const bar = (w: string) => <span className="block h-2.5 rounded-full bg-muted" style={{ width: w }} />;
-  return (
-    <div aria-hidden="true" className="relative mx-auto w-full max-w-[360px] [animation:land-in_.6s_cubic-bezier(.23,1,.32,1)_both]">
-      <div className="absolute -inset-3 -z-10 rounded-[28px] bg-gradient-to-br from-muted to-transparent" />
-      <div className="rounded-2xl border bg-card p-5 shadow-sm">
-        <div className="flex items-center justify-between"><span className="text-sm font-semibold">إيصال استلام</span><span className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs text-emerald-700 dark:text-emerald-400"><Check className="size-3.5" />موقّع</span></div>
-        <div className="mt-5 grid gap-3"><div className="flex items-center justify-between gap-6"><span className="text-xs text-muted-foreground">المبلغ</span>{bar("38%")}</div><div className="flex items-center justify-between gap-6"><span className="text-xs text-muted-foreground">الدافع</span>{bar("52%")}</div><div className="flex items-center justify-between gap-6"><span className="text-xs text-muted-foreground">رقم الطلب</span>{bar("30%")}</div></div>
-        <div className="mt-5 grid place-items-center rounded-xl border border-dashed p-4"><div className="rounded-lg bg-white p-2">{qr ? <img alt="" src={qr} className="size-[132px]" style={{ imageRendering: "pixelated" }} /> : null}</div><p className="mt-2 text-[11px] text-muted-foreground">رمز QR يحمل الإيصال كله</p></div>
-      </div>
-    </div>
-  );
-}
-function Landing() {
-  return (
-    <div className="mx-auto w-full max-w-5xl">
-      <style>{"@keyframes land-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){[style*=land-in],.land-a{animation:none!important}}"}</style>
-      <section className="grid items-center gap-10 py-8 sm:py-14 lg:grid-cols-[1.15fr_.85fr]">
-        <div className="land-a [animation:land-in_.5s_cubic-bezier(.23,1,.32,1)_both]">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[13px] text-muted-foreground"><span className="size-1.5 rounded-full bg-emerald-500" />يعمل بدون إنترنت، بدون حساب</p>
-          <h1 className="text-[40px] font-bold leading-[1.25] tracking-tight sm:text-[56px]">طلب دفع بسيط،<br />وإيصال لا يُزوَّر.</h1>
-          <p className="mt-5 max-w-[52ch] text-[17px] leading-[2] text-muted-foreground">أنشئ طلب دفع برمز QR، وحين يدفع الزبون من تطبيقه المصرفي أصدر إيصالاً موقّعاً من جهازك. أي تعديل بعد التوقيع يظهر فوراً لمن يفتح الرابط.</p>
-          <div className="mt-7 flex flex-wrap gap-3"><a href="#app" className={btnP + " h-12 px-7 text-base"}>افتح التطبيق</a><a href="#new" className={btnO + " h-12 px-7 text-base"}>طلب دفع جديد</a></div>
-        </div>
-        <HeroVisual />
-      </section>
-      <section className="border-t py-12"><div className="grid gap-8 md:grid-cols-[.8fr_1.2fr]"><h2 className="text-2xl font-bold leading-[1.5]">الدفع يصل، والإثبات لا يصل.</h2><p className="max-w-[60ch] text-[17px] leading-[2] text-muted-foreground">التاجر الصغير يستلم الدفع عبر تطبيق مصرفي ثم يكتب الإيصال بيده أو لا يكتبه. لا يملك سجلاً مرتباً بما استلمه، ولا يملك الزبون إيصالاً يتأكد أنه لم يُغيَّر.</p></div></section>
-      <section className="border-t py-12"><h2 className="text-2xl font-bold">كيف يعمل، في ثلاث خطوات</h2>
-        <ol className="relative mt-8 grid gap-8 before:absolute before:inset-y-2 before:start-[15px] before:w-px before:bg-border">{LAND_STEPS.map((x, i) => <li key={i} className="relative flex gap-5"><span className="relative z-10 grid size-8 flex-none place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span><div><h3 className="text-lg font-semibold">{x[0]}</h3><p className="mt-1 max-w-[60ch] leading-[1.95] text-muted-foreground">{x[1]}</p></div></li>)}</ol></section>
-      <section className="border-t py-12"><div className="grid gap-8 md:grid-cols-[.8fr_1.2fr]"><div><h2 className="text-2xl font-bold">حدود صريحة</h2><p className="mt-2 text-muted-foreground">نقولها قبل أن تسأل.</p></div><ul className="grid gap-3">{LAND_LIMITS.map((x) => <li key={x} className="flex gap-3 leading-[1.9]"><span className="mt-[13px] size-1.5 flex-none rounded-full bg-foreground" /><span className="text-muted-foreground">{x}</span></li>)}</ul></div></section>
-      <section className="mb-10 rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-10"><h2 className="text-2xl font-bold">جرّبه الآن على هاتفك</h2><p className="mt-2 max-w-[50ch] leading-[1.9] opacity-80">لا حساب ولا تثبيت. أنشئ أول طلب دفع في دقيقة.</p><a href="#new" className="mt-5 inline-flex h-12 items-center rounded-md bg-background px-7 font-medium text-foreground transition-transform active:scale-[.97]">طلب دفع جديد</a></section>
-    </div>
-  );
-}
 const TITLES: Record<View, string> = { home: "لوحة دفعة", new: "طلب دفع جديد", settings: "الإعدادات" };
 export default function App() {
   const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("daf3a-dark") === "1");
@@ -243,6 +207,7 @@ export default function App() {
   const view: View = hash === "new" ? "new" : hash === "settings" ? "settings" : "home";
   const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#"; };
   const title = parsed ? (parsed.kind === "q" ? "طلب دفع" : "إيصال استلام") : TITLES[view];
+  if (landing) return <Land />;
   return (
     <div dir="rtl" lang="ar" className="flex min-h-screen bg-background text-foreground">
       {landing ? null : <Sidebar view={view} go={go} />}
@@ -255,7 +220,7 @@ export default function App() {
         </header>
         <main className="flex flex-1 flex-col gap-6 p-4 pb-28 sm:p-6 lg:pb-6">
           {isDoc && !parsed ? <Card><CardContent className="pt-6"><p role="alert" className="text-destructive">الرابط غير صالح أو مقطوع.</p><a href="#app" className={btnP + " mt-3"}>الرئيسية</a></CardContent></Card> : null}
-          {landing ? <Landing key="l" /> : parsed ? <DocView key={C.toHash(parsed).slice(-20)} d={parsed} demo={C.isDemo(parsed)} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView dark={dark} setDark={setDark} /> : <HomeView key="h" />}
+          {parsed ? <DocView key={C.toHash(parsed).slice(-20)} d={parsed} demo={C.isDemo(parsed)} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView dark={dark} setDark={setDark} /> : <HomeView key="h" />}
           <footer className="mt-4 border-t pt-4 text-[13px] leading-[1.9] text-muted-foreground">
             <p>دفعة نموذج أولي مفتوح المصدر. لا ينقل أي مال ولا يحفظ بيانات خارج جهازك.</p>
             <p>التصميم مبني على نمط لوحة تحكم shadcn/ui. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
