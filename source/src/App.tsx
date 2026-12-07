@@ -20,7 +20,7 @@ const CardDesc = ({ children }: { children: ReactNode }) => <p className="text-s
 const CardContent = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={cx("p-6 pt-0", className)}>{children}</div>;
 const btn = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:opacity-50";
 const btnP = btn + " bg-primary text-primary-foreground hover:opacity-90", btnO = btn + " border bg-background hover:bg-accent", btnG = btn + " hover:bg-accent";
-const Badge = ({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "secondary" | "outline" | "warn" }) => <span className={cx("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold", tone === "default" && "border-transparent bg-primary text-primary-foreground", tone === "secondary" && "border-transparent bg-muted", tone === "warn" && "border-transparent bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200")}>{children}</span>;
+const Badge = ({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "secondary" | "outline" | "warn" }) => <span className={cx("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold", tone === "default" && "border-transparent bg-primary text-primary-foreground", tone === "secondary" && "border-transparent bg-muted", tone === "warn" && "border-transparent bg-[#ECE8E4] text-[#2b221e] dark:bg-[#2a211c] dark:text-[#ECE8E4]")}>{children}</span>;
 const inp = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="grid gap-1.5 text-sm font-medium">{label}{children}</label>;
 const Progress = ({ value, label }: { value: number; label: string }) => <div role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className="h-2 w-full overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-all" style={{ width: value + "%" }} /></div>;
@@ -47,7 +47,7 @@ function Sidebar({ view, go }: { view: View; go: (v: View) => void }) {
 }
 function BottomBar({ view, go, dark, setDark }: { view: View; go: (v: View) => void; dark: boolean; setDark: (b: boolean) => void }) {
   return (
-    <nav aria-label="التنقل" className="noprint fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(0,0,0,.25)] lg:hidden">
+    <nav aria-label="التنقل" className="noprint fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(8,7,10,.25)] lg:hidden">
       <ul className="mx-auto grid max-w-md grid-cols-4">{NAV.map((n) => { const on = n.id === view, I = n.icon; return (
         <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={cx("flex h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-medium", on ? "text-foreground" : "text-muted-foreground")}><span className={cx("grid h-7 w-12 place-items-center rounded-full", on && "bg-accent")}><I className="size-5" /></span>{n.label}</button></li>); })}
         <li><button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="flex h-16 w-full flex-col items-center justify-center gap-1 text-[12px] font-medium text-muted-foreground"><span className="grid h-7 w-12 place-items-center">{dark ? <Sun className="size-5" /> : <Moon className="size-5" />}</span>{dark ? "فاتح" : "داكن"}</button></li>
@@ -208,7 +208,7 @@ function SettingsView({ dark, setDark }: { dark: boolean; setDark: (b: boolean) 
 }
 const TITLES: Record<View, string> = { home: "لوحة دفعة", new: "طلب دفع جديد", settings: "الإعدادات" };
 export default function App() {
-  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("daf3a-dark") !== "0");
+  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("daf3a-dark") === "1");
   const [, tick] = useState(0);
   useEffect(() => { const h = () => { setHash(location.hash.slice(1)); window.scrollTo(0, 0); tick((x) => x + 1); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
   useEffect(() => { localStorage.setItem("daf3a-dark", dark ? "1" : "0"); document.documentElement.classList.toggle("dark", dark); }, [dark]);
@@ -225,7 +225,7 @@ export default function App() {
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/60 px-4 backdrop-blur-md sm:px-6">
           <a href={landing ? "#" : "#app"} className={landing ? "" : "lg:hidden"} aria-label="دفعة: الرئيسية"><Brand land={landing} /></a>
           {landing ? null : <h1 className="hidden truncate text-lg font-semibold lg:block">{title}</h1>}
-          <div className="ms-auto flex items-center gap-1"><span className="me-2 hidden items-center gap-2 text-sm text-muted-foreground sm:flex"><span className="size-2 rounded-full bg-emerald-500" />يعمل بدون إنترنت بعد أول تحميل</span>
+          <div className="ms-auto flex items-center gap-1"><span className="me-2 hidden items-center gap-2 text-sm text-muted-foreground sm:flex"><span className="size-2 rounded-full bg-[#C9A58F]" />يعمل بدون إنترنت بعد أول تحميل</span>
             <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="inline-flex size-10 items-center justify-center rounded-md hover:bg-accent">{dark ? <Sun className="size-5" /> : <Moon className="size-5" />}</button></div>
         </header>
         <main className="flex flex-1 flex-col gap-6 p-4 pb-28 sm:p-6 lg:pb-6">
