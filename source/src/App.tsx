@@ -149,6 +149,22 @@ function NewView() {
         <Field label="ملاحظة (اختياري)"><input id="d-note" className={inp} value={f.note} onChange={set("note")} maxLength={200} /></Field>
       </CardContent></Card>
       <div className="grid content-start gap-6">
+        <section id="preview" aria-label="معاينة الطلب" className="pv">
+          <style>{`.pv{border:1.5px solid #121013;border-radius:24px;padding:20px;background:#ffffff;position:relative}
+.pv small{display:block;font-size:12px;opacity:.7;margin-bottom:12px}
+.pv .nm{font-size:20px;font-weight:700;min-height:34px;overflow-wrap:anywhere}
+.pv .am{font-size:44px;font-weight:800;line-height:1.2;margin:6px 0 2px;direction:ltr;text-align:right}
+.pv .am i{font-style:normal;font-size:16px;font-weight:600;margin-inline-start:6px;opacity:.7}
+.pv .gh{display:block;height:12px;border-radius:8px;background:#ffffff;margin:10px 0;width:60%}
+.pv .py{border-top:1.5px dashed #ddcabd;margin-top:14px;padding-top:12px;font-size:15px;line-height:1.9;overflow-wrap:anywhere;white-space:pre-wrap}
+.pv .py{position:relative}.pv .py::before,.pv .py::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:#ffffff;border:1.5px solid #121013}
+.pv .py::before{inset-inline-start:-29px;clip-path:inset(0 0 0 50%)}.pv .py::after{inset-inline-end:-29px;clip-path:inset(0 50% 0 0)}
+@media (prefers-reduced-motion:no-preference){.pv .am,.pv .nm{transition:opacity .3s}}`}</style>
+          <small>معاينة الطلب كما سيراه الزبون. تتحدث أثناء الكتابة ولا تُحفظ.</small>
+          {f.shop.trim() ? <div className="nm">{f.shop}</div> : <span className="gh" aria-hidden="true" />}
+          {f.amt.trim() ? <div className="am">{f.amt}<i>د.ل</i></div> : <div className="am" aria-hidden="true" style={{ opacity: 0.25 }}>0.00<i>د.ل</i></div>}
+          {f.pay.trim() ? <div className="py">{f.pay}</div> : <div className="py" style={{ opacity: 0.55 }}>بيانات الدفع تظهر هنا</div>}
+        </section>
         <Card><CardHeader><CardTitle>بيانات الدفع</CardTitle><CardDesc>رقم الحساب أو المحفظة، ومعه اسم المصرف أو الخدمة.</CardDesc></CardHeader><CardContent><textarea id="d-pay" aria-label="بيانات الدفع" className={inp + " min-h-24 h-auto"} value={f.pay} onChange={set("pay")} maxLength={200} /></CardContent></Card>
         {err ? <p id="new-err" role="alert" className="rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive">{err}</p> : null}
         <button type="button" onClick={create} className={btnP + " h-11"}><span id="create">{busy ? "جارٍ الإنشاء…" : "إنشاء الطلب ورمز QR"}</span></button>
