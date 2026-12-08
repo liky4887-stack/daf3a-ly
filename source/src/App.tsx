@@ -1,4 +1,5 @@
 import { Lifecycle } from "./fx";
+import CamScan from "./cam";
 import { WM } from "./wm";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, ClipboardList, Coins, Copy, Download, ImageUp, LayoutDashboard, Moon, Printer, QrCode, Receipt, Settings, ShieldAlert, Sun, SquarePlus, type LucideIcon, Share2, Upload } from "./icons";
@@ -106,7 +107,7 @@ function HomeView() {
           <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); open(paste); }}>
             <input id="paste" dir="ltr" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="https://…#q=…" className={inp} />
             <div className="flex flex-wrap gap-2"><button type="submit" className={btnP}>فتح والتحقق</button>
-              <label className={btnO + " cursor-pointer"}><ImageUp className="size-4" />مسح QR من صورة<input id="scanfile" type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; const t = await C.decodeImage(f); if (!t) setErr("لم يُعثر على رمز QR في الصورة."); else open(t); }} /></label></div>
+              <label className={btnO + " cursor-pointer"}><ImageUp className="size-4" />مسح QR من صورة<input id="scanfile" type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; const t = await C.decodeImage(f); if (!t) setErr("لم يُعثر على رمز QR في الصورة."); else open(t); }} /></label><CamScan className={btnO + " cursor-pointer"} onText={open} /></div>
           </form>
           {err ? <p id="home-err" role="alert" className="mt-3 rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive">{err}</p> : null}
         </CardContent></Card>
