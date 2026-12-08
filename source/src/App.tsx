@@ -4,7 +4,7 @@ import { Check, ClipboardList, Coins, Copy, Download, ImageUp, LayoutDashboard, 
 import * as C from "./core";
 import Land from "./Land";
 import Intro from "./Intro";
-import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
+import { exportBackup, importBackup, downloadQr, downloadCard, waUrl } from "./extras";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
   { id: "home", label: "الرئيسية", icon: LayoutDashboard, hash: "#app" },
@@ -185,6 +185,7 @@ function DocView({ d, demo }: { d: C.Doc; demo: boolean }) {
           <div id="qr" className="mx-auto grid place-items-center rounded-md border bg-white p-3">{qr ? <img alt="رمز QR" src={qr} width={236} height={236} style={{ width: 236, height: 236 }} /> : <p className="p-6 text-sm text-black">الرابط أطول من أن يحمله رمز QR.</p>}</div>
           <div className="mt-4 grid gap-2"><button id="copy" type="button" className={btnO} onClick={() => { copy(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}{copied ? "نُسخ" : "نسخ الرابط"}</button>
             <button type="button" className={btnO} onClick={() => { if (!downloadQr(link, "daf3a-" + d.arr[2] + "-qr.png")) alert("الرابط أطول من أن يحمله رمز QR."); }}><Download className="size-4" />حفظ رمز QR كصورة</button>
+            <button id="card" type="button" className={btnO} onClick={async () => { if (!(await downloadCard(link, "daf3a-" + d.arr[2] + "-card.png", (q ? "طلب دفع " : "إيصال استلام ") + d.arr[2], C.fmt(d.arr[4]) + " د.ل", [d.arr[3], new Date(d.arr[7]).toLocaleString("en-GB"), ok ? (q ? "الطلب سليم" : "الإيصال سليم") : "تحذير: غير سليم"], q ? "لا ينقل مالاً ولا يثبت الدفع" : "لا يثبت هوية المتجر", "#181518"))) alert("الرابط أطول من أن يحمله رمز QR."); }}><Download className="size-4" />بطاقة للمشاركة (صورة)</button>
             <a href={waUrl((q ? "طلب دفع " : "إيصال استلام ") + d.arr[2] + "\n" + link)} target="_blank" rel="noopener noreferrer" className={btnO}><Share2 className="size-4" />إرسال عبر واتساب</a>
             <button type="button" className={btnO} onClick={() => window.print()}><Printer className="size-4" />طباعة</button></div>
         </CardContent></Card>
