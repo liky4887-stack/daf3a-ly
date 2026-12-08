@@ -1,3 +1,4 @@
+import { Lifecycle } from "./fx";
 import { WM } from "./wm";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, ClipboardList, Coins, Copy, Download, ImageUp, LayoutDashboard, Moon, Printer, QrCode, Receipt, Settings, ShieldAlert, Sun, SquarePlus, type LucideIcon, Share2, Upload } from "./icons";
@@ -121,7 +122,7 @@ function HomeView() {
         </CardContent></Card>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card><CardHeader><CardTitle>كيف تعمل؟</CardTitle></CardHeader><CardContent><ol className="grid gap-3 text-sm leading-[1.9] text-muted-foreground">{["تدخل المبلغ واسم المتجر وبيانات الحساب. يُنشأ رابط ورمز QR موقّعان بمفتاح متجرك.", "الزبون يمسح الرمز، يتأكد أن المبلغ والبيانات لم تتغير، ثم يدفع بنفسه من تطبيقه المصرفي.", "عند وصول المبلغ تضغط «إصدار إيصال»، فيُوقَّع إيصال برقم فريد ويدخل سجلك."].map((t, i) => <li key={i} className="flex gap-3"><span className="grid size-6 flex-none place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>{t}</li>)}</ol></CardContent></Card>
+        <Lifecycle title="كيف تعمل؟" color="#181518" steps={[["أنشئ الطلب","تدخل المبلغ واسم المتجر وبيانات الحساب. يُنشأ رابط ورمز QR موقّعان بمفتاح متجرك."],["يدفع الزبون","الزبون يمسح الرمز، يتأكد أن المبلغ والبيانات لم تتغير، ثم يدفع بنفسه من تطبيقه المصرفي."],["أصدر الإيصال","عند وصول المبلغ تضغط «إصدار إيصال»، فيُوقَّع إيصال برقم فريد ويدخل سجلك."]]} />
         <Card><CardHeader><CardTitle>ما الذي لا يفعله؟</CardTitle></CardHeader><CardContent><ul className="list-disc space-y-2 ps-5 text-sm leading-[1.9] text-muted-foreground"><li>لا ينقل المال ولا يتصل بأي مصرف أو منصة دفع.</li><li>لا يتحقق من وصول المال. أنت من يؤكد الاستلام بإصدار الإيصال.</li><li>لا يتحقق من هوية المتجر. يظهر فقط أن الإيصال وُقّع بمفتاح محدد.</li><li>ليس نظام محاسبة معتمداً ولا فاتورة ضريبية، وصلاحيته القانونية لم نتحقق منها.</li><li>لا يوجد مستخدمون حتى الآن، وهو نموذج أولي يعمل فعلاً.</li></ul></CardContent></Card>
       </div>
     </div>
