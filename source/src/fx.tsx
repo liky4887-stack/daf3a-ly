@@ -54,6 +54,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{bo
 input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:52px}
 label>span:first-child,label>b:first-child{font-weight:600}
 main article,main section[class*="rounded"]{border-radius:24px}
+.eod{display:none}@media print{body.print-eod *{visibility:hidden!important}body.print-eod #root{height:0!important;min-height:0!important;overflow:hidden!important;padding:0!important}body.print-eod,body.print-eod html{height:auto!important}body.print-eod .eod,body.print-eod .eod *{visibility:visible!important}body.print-eod .eod{display:block!important;position:absolute;inset:0 0 auto 0;padding:24px;color:#000;background:#fff;font-size:14px;line-height:1.8}.eod table{width:100%;border-collapse:collapse;margin:12px 0}.eod th,.eod td{border:1px solid #777;padding:6px 8px;text-align:start}.eod tfoot td{font-weight:700}.eod h1{font-size:24px;margin:0 0 4px}}
 @media (max-width:700px){#root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
 #status{padding:16px 18px!important;font-size:16.5px;border-width:1.5px;border-radius:22px!important;line-height:1.8}
 #status>svg:first-child{width:22px!important;height:22px!important;padding:7px;border-radius:50%;border:1.5px solid currentColor;box-sizing:content-box;flex:none}
