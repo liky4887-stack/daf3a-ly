@@ -233,6 +233,7 @@ export default function App() {
           {isDoc && !parsed ? <Card><CardContent className="pt-6"><p role="alert" className="text-destructive">الرابط غير صالح أو مقطوع.</p><a href="#app" className={btnP + " mt-3"}>الرئيسية</a></CardContent></Card> : null}
           {parsed ? <DocView key={C.toHash(parsed).slice(-20)} d={parsed} demo={C.isDemo(parsed)} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView dark={dark} setDark={setDark} /> : <><FirstRun k="daf3a-fr" title="ثلاث خطوات للبدء" steps={["أنشئ طلب دفع: اسم المتجر والمبلغ وبيانات حسابك.", "أرِ الزبون رمز QR أو أرسل له الرابط، فيدفع من تطبيقه المصرفي.", "أنشئ له إيصالاً موقّعاً بعد وصول المبلغ إلى حسابك. الدفع نفسه لا يتم داخل هذا التطبيق."]} /><HomeView key="h" /></>}
           <footer className="mt-4 border-t pt-4 text-[13px] leading-[1.9] text-muted-foreground">
+            <p><a href="#about" style={{ color: "inherit" }}>عن المشروع</a> · <a href="#privacy" style={{ color: "inherit" }}>الخصوصية</a> · <a href="#terms" style={{ color: "inherit" }}>الشروط</a></p>
             <p>دفعة نموذج أولي مفتوح المصدر. لا ينقل أي مال ولا يحفظ بيانات خارج جهازك.</p>
             <p>التصميم مبني على نمط لوحة تحكم shadcn/ui. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
           </footer>

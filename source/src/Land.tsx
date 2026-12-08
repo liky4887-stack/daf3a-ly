@@ -96,6 +96,7 @@ export default function Land() {
       </section>
       <footer style={{ borderTop: "1px solid var(--line)", margin: "60px 20px 0", padding: "24px 0 40px", fontSize: 13, lineHeight: 1.95, color: "var(--mut)" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+            <p><a href="#about" style={{ color: "inherit" }}>عن المشروع</a> · <a href="#privacy" style={{ color: "inherit" }}>الخصوصية</a> · <a href="#terms" style={{ color: "inherit" }}>الشروط</a></p>
           <p style={{ margin: 0 }}>دفعة نموذج أولي مفتوح المصدر. لا ينقل أي مال ولا يحفظ بيانات خارج جهازك.</p>
           <p style={{ margin: "6px 0 0" }}>نمط الصفحة مستلهم من تصميم بطل بعلامة عملاقة وشريط علوي عائم، بكود أصلي. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، motion (MIT).</p>
         </div>
